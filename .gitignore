@@ -1,0 +1,15 @@
+# Build outputs
+Lyrics-Music.zip
+Lyrics-Music-Magisk-v*.zip
+Lyrics-Music/Lyrics-Music.zip
+Lyrics-Music-Magisk/payload/music
+
+# Preview and device captures
+Lyrics-Music/rendered/
+Lyrics-Music-Magisk/*.png
+Lyrics-Music-Magisk/payload/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/

@@ -1,0 +1,6 @@
+id=lyrics_music_runtime
+name=背屏音乐歌词
+version=1.0.0
+versionCode=1000
+author=凛野Orynnx
+description=为小米背屏音乐卡片提供自适应歌词排版与运行时模板，支持 Magisk 和 KernelSU，不修改系统 APK。
