@@ -37,6 +37,7 @@
   <Var name="needUpdateTitle" type="string" expression="''" const="true"/>
   <Var name="needUpdateArtist" type="string" expression="''" const="true"/>
   <Var name="hasPendingMetadata" type="number" expression="0" const="true"/>
+  <Var name="initialTitleRetryCount" type="number" expression="0" const="true"/>
   <Var name="isMetadataTransition" type="number" expression="0" const="true"/>
   <Var name="layoutProbePhase" type="number" expression="0" const="true"/>
   <Var name="metadataTransitionStartedAt" type="number" expression="0" const="true"/>
@@ -480,6 +481,22 @@
       <MultiCommand condition="((#isOnAodAni == 0) ** (#isMetadataTransition == 0))">
         <FunctionCommand target="beginMetadataTransition"/>
       </MultiCommand>
+    </MultiCommand>
+  </Function>
+  <Function name="retryEmptyInitialTitle">
+    <MultiCommand condition="eq(len(@displayedTitle),0)">
+      <VariableCommand name="initialTitleRetryCount" expression="(#initialTitleRetryCount + 1)" type="number"/>
+      <IfCommand ifCondition="gt(len(@music_control.title),0)">
+        <Consequent>
+          <VariableCommand name="initialTitleRetryCount" expression="0" type="number"/>
+          <FunctionCommand target="beginInitialLayoutProbe"/>
+        </Consequent>
+        <Alternate>
+          <MultiCommand condition="lt(#initialTitleRetryCount,24)">
+            <FunctionCommand target="retryEmptyInitialTitle" delay="250" delayCondition="1"/>
+          </MultiCommand>
+        </Alternate>
+      </IfCommand>
     </MultiCommand>
   </Function>
   <Function name="armMetadataTransitionWatchdog">
@@ -1298,7 +1315,15 @@
         </Alternate>
       </IfCommand>
       <FunctionCommand target="syncMusicState"/>
-      <FunctionCommand target="beginInitialLayoutProbe" delay="100" delayCondition="1"/>
+      <IfCommand ifCondition="gt(len(@music_control.title),0)">
+        <Consequent>
+          <FunctionCommand target="beginInitialLayoutProbe" delay="100" delayCondition="1"/>
+        </Consequent>
+        <Alternate>
+          <VariableCommand name="initialTitleRetryCount" expression="0" type="number"/>
+          <FunctionCommand target="retryEmptyInitialTitle" delay="250" delayCondition="1"/>
+        </Alternate>
+      </IfCommand>
       <FunctionCommand target="startAodMetadataPoll" delay="300" delayCondition="1"/>
     </Trigger>
     <Trigger action="resume">
